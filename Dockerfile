@@ -1,11 +1,13 @@
 # backend build (api server)
-FROM golang:1.15-alpine AS api-build
-RUN apk add --no-cache --update bash dep make git curl g++
+FROM golang:1.27.2-alpine AS api-build
+RUN apk add --no-cache bash make git
+ENV CGO_ENABLED=0
 
 ARG RELEASE=prod
+ARG VERSION=development
 COPY ./api /go/src/commento/api/
 WORKDIR /go/src/commento/api
-RUN make ${RELEASE} -j$(($(nproc) + 1))
+RUN go build -trimpath -ldflags "-s -w -X main.version=${VERSION}" -o build/${RELEASE}/commento .
 
 
 # frontend build (html, js, css, images)

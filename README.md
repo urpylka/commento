@@ -1,3 +1,40 @@
+### Maintained image for MyWorld
+
+This repository is [urpylka/commento](https://github.com/urpylka/commento), a fork of
+[the original Commento](https://github.com/adtac/commento). It is **not Commento++**.
+Our application code and SQL migrations remain unchanged; `github.com/lib/pq`
+is pinned to `v1.12.3` for SCRAM-SHA-256 authentication with PostgreSQL 18.
+The Go builder uses `1.27.2` to compile this dependency. Other legacy dependencies
+and frontend tooling have not been modernized by this change.
+
+This repository owns the application source, dependency checksums and Dockerfile.
+Production configuration, credentials and Kubernetes manifests belong in the
+infrastructure repository (with encrypted credentials), not in this public repository.
+
+Build and publish after logging in to your registry:
+
+```sh
+./build.sh
+# Or publish to another registry:
+COMMENTO_IMAGE=192.168.206.55:5000/urpylka/commento ./build.sh
+```
+
+Images use `sha-<full Git commit>` tags and OCI source/revision labels. Deploy by
+image digest after validation. The default destination is `ghcr.io/urpylka/commento`;
+`latest` is never overwritten. `frontend/yarn.lock` and `api/go.sum` pin dependencies.
+The build still uses the original frontend/runtime base images; this is a focused
+database-driver update, not a full security refresh of the application.
+
+The backend test suite clears the database supplied in `COMMENTO_POSTGRES`.
+Run it only against a dedicated disposable test database, never production:
+
+```sh
+cd api
+COMMENTO_POSTGRES='postgres://test:test@localhost/commento_test?sslmode=disable' go test -count=1 ./...
+```
+
+---
+
 ### Commento
 
 ##### [Homepage](https://commento.io) &nbsp;&ndash;&nbsp; [Demo](https://demo.commento.io) &nbsp;&ndash;&nbsp; [Documentation](https://docs.commento.io) &nbsp;&ndash;&nbsp; [Contributing](https://docs.commento.io/contributing/) &nbsp;&ndash;&nbsp; [#commento on Freenode](http://webchat.freenode.net/?channels=%23commento)
