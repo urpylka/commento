@@ -1,0 +1,11 @@
+.git
+.github
+**/build
+**/node_modules
+**/vendor
+**/.env
+**/.env.*
+**/*.env
+**/*.env.*
+**/*.secret
+.DS_Store

@@ -2,6 +2,10 @@
 set -eu
 
 # Publish the exact source revision; never move a mutable latest tag.
+if [ -n "$(git status --porcelain)" ]; then
+    printf '%s\n' "Commit or stash local changes before publishing an image." >&2
+    exit 1
+fi
 revision=$(git rev-parse HEAD)
 image="${COMMENTO_IMAGE:-ghcr.io/urpylka/commento}"
 docker buildx build --push \
