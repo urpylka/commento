@@ -25,6 +25,11 @@ image digest after validation. The default destination is `ghcr.io/urpylka/comme
 The build still uses the original frontend/runtime base images; this is a focused
 database-driver update, not a full security refresh of the application.
 
+GitHub Actions also saves a `commento-image-<commit>` artifact containing a
+Docker image archive for deployment. Download it with `gh run download`, then
+load it with `docker load` and push it to your registry. CI artifacts expire
+after seven days; the registry remains the durable image store.
+
 The backend test suite clears the database supplied in `COMMENTO_POSTGRES`.
 Run it only against a dedicated disposable test database, never production:
 
